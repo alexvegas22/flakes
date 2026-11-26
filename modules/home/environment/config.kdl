@@ -39,14 +39,14 @@ output "eDP-1" {
     mode "1920x1080@120.030"
     scale 1
     transform "normal"
-    position x=1280 y=0
+    position x=0 y=0
 }
 
-output "DP-2" {
+output "DP-1" {
     mode "1920x1080"
     scale 1
     transform "normal"
-    position x=0 y=0
+    position x=1920 y=0
 }
 
 layer-rule {
@@ -101,21 +101,16 @@ layout {
     }
 }
 
-
-// This line starts waybar, a commonly used bar for Wayland compositors.
-spawn-at-startup "waybar"
+spawn-at-startup "noctalia"
 spawn-at-startup "nextcloud"
 spawn-at-startup "mako"
 spawn-sh-at-startup "dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY XDG_CURRENT_DESKTOP"
 spawn-sh-at-startup "emacs --daemon && sleep 1 && emacsclient -c -a ''"
 spawn-at-startup "zen-beta"
 spawn-at-startup "vesktop"
-spawn-at-startup "mullvad-vpn"
 spawn-at-startup "keepassxc"
-spawn-sh-at-startup "blueman-manager -indicator"
 spawn-at-startup "libinput-gestures"
 spawn-at-startup "otd-daemon"
-spawn-sh-at-startup "swaybg -i ~/Pictures/Wallpapers/wallpaper.jpg"
 
 hotkey-overlay {
     skip-at-startup
@@ -126,41 +121,100 @@ screenshot-path "~/Pictures/Screenshots/%Y-%m-%d_%H-%M-%S.png"
 animations {
     slowdown 0.8
     window-open {
-        duration-ms 250
+        duration-ms 350
         curve "linear"
 
         custom-shader r"
-        vec4 open_color(vec3 coords_geo, vec3 size_geo) {
-        vec4 color = vec4(0.0);
 
-        if (0.0 <= coords_geo.x && coords_geo.x <= 1.0
-        && 0.0 <= coords_geo.y && coords_geo.y <= 1.0)
-        {
-            vec4 from = vec4(0.212, 0.192, 0.20, 1.0);
-            vec4 to = vec4(0.667, 0.333, 0.467, 1.0);
-            color = mix(from, to, coords_geo.y);
-        }
+            // Ported from skwd-wall perlin transition
 
-        return color * niri_clamped_progress;
-        }"
+            float perlin_random(vec2 co) {
+                float a = 12.9898;
+                float b = 78.233;
+                float c = 43758.5453;
+                float dt = dot(co.xy, vec2(a, b));
+                float sn = mod(dt, 3.14);
+                return fract(sin(sn) * c);
+            }
+
+            float perlin_noise(in vec2 st) {
+                vec2 i = floor(st);
+                vec2 f = fract(st);
+                float a = perlin_random(i);
+                float b = perlin_random(i + vec2(1.0, 0.0));
+                float c = perlin_random(i + vec2(0.0, 1.0));
+                float d = perlin_random(i + vec2(1.0, 1.0));
+                vec2 u = f * f * (3.0 - 2.0 * f);
+                return mix(a, b, u.x) +
+                    (c - a) * u.y * (1.0 - u.x) +
+                    (d - b) * u.x * u.y;
+            }
+
+            vec4 open_color(vec3 coords_geo, vec3 size_geo) {
+                float pr = niri_clamped_progress;
+                vec2 uv = coords_geo.xy;
+                vec3 tc = niri_geo_to_tex * vec3(uv, 1.0);
+                vec4 win = texture2D(niri_tex, tc.st);
+
+                float scale = 4.0;
+                float smoothness = 0.01;
+                float n = perlin_noise(uv * scale);
+                float p = mix(-smoothness, 1.0 + smoothness, pr);
+                float lower = p - smoothness;
+                float higher = p + smoothness;
+                float q = smoothstep(lower, higher, n);
+                float reveal = 1.0 - q;
+
+                return win * reveal;
+            }
+        "
     }
     window-close {
-        duration-ms 250
+        duration-ms 300
         curve "linear"
         custom-shader r"
-        vec4 close_color(vec3 coords_geo, vec3 size_geo) {
-        vec4 color = vec4(0.0);
 
-        if (0.0 <= coords_geo.x && coords_geo.x <= 1.0
-        && 0.0 <= coords_geo.y && coords_geo.y <= 1.0)
-        {
-        vec4 from = vec4(0.667, 0.333, 0.467, 1.0);
-        vec4 to = vec4(0.212, 0.192, 0.20, 1.0);
-        color = mix(from, to, coords_geo.y);
-    }
+            // Ported from skwd-wall perlin transition
 
-        return color * (1.0 - niri_clamped_progress);
-    }
+            float perlin_random(vec2 co) {
+                float a = 12.9898;
+                float b = 78.233;
+                float c = 43758.5453;
+                float dt = dot(co.xy, vec2(a, b));
+                float sn = mod(dt, 3.14);
+                return fract(sin(sn) * c);
+            }
+
+            float perlin_noise(in vec2 st) {
+                vec2 i = floor(st);
+                vec2 f = fract(st);
+                float a = perlin_random(i);
+                float b = perlin_random(i + vec2(1.0, 0.0));
+                float c = perlin_random(i + vec2(0.0, 1.0));
+                float d = perlin_random(i + vec2(1.0, 1.0));
+                vec2 u = f * f * (3.0 - 2.0 * f);
+                return mix(a, b, u.x) +
+                    (c - a) * u.y * (1.0 - u.x) +
+                    (d - b) * u.x * u.y;
+            }
+
+            vec4 close_color(vec3 coords_geo, vec3 size_geo) {
+                float pr = 1.0 - niri_clamped_progress;
+                vec2 uv = coords_geo.xy;
+                vec3 tc = niri_geo_to_tex * vec3(uv, 1.0);
+                vec4 win = texture2D(niri_tex, tc.st);
+
+                float scale = 4.0;
+                float smoothness = 0.01;
+                float n = perlin_noise(uv * scale);
+                float p = mix(-smoothness, 1.0 + smoothness, pr);
+                float lower = p - smoothness;
+                float higher = p + smoothness;
+                float q = smoothstep(lower, higher, n);
+                float reveal = 1.0 - q;
+
+                return win * reveal;
+            }
         "
     }
     horizontal-view-movement {
@@ -194,18 +248,30 @@ window-rule {
     geometry-corner-radius 2
     clip-to-geometry true
 }
+// Floating Noctalia settings window.
+window-rule {
+  match app-id="dev.noctalia.Noctalia"
+  open-floating true
+  default-column-width { fixed 1080; }
+  default-window-height { fixed 920; }
+}
 
+debug {
+  // Allows notification actions and window activation from Noctalia.
+  honor-xdg-activation-with-invalid-serial
+}
 binds {
     Mod+Shift+Slash { show-hotkey-overlay; }
+    Mod+Space { spawn-sh "noctalia msg panel-toggle launcher"; }
+    Mod+S { spawn-sh "noctalia msg panel-toggle control-center"; }
+    Mod+Shift+Comma { spawn-sh "noctalia msg settings-toggle"; }
 
     // Programs
     Mod+Return hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
     Mod+E hotkey-overlay-title="Open Emacs" { spawn-sh "emacsclient -c"; }
     Mod+B hotkey-overlay-title="Open Browser" {spawn "zen-beta"; }
-    Mod+Q hotkey-overlay-title="Open Emacs" { spawn  "wofi-power"; }
     Mod+D hotkey-overlay-title="Open Discord" { spawn  "discord"; }
     Mod+N hotkey-overlay-title="Open Notifications" { spawn  "swaync-client -t"; }
-    Mod+P hotkey-overlay-title="Run an Application: wofi" { spawn-sh "wofi --show drun"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen: hyprlock" { spawn "hyprlock"; }
 
     // Example volume keys mappings for PipeWire & WirePlumber.

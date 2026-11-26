@@ -22,7 +22,9 @@
     evince
     hyprpicker
     fastfetch
+    vesktop
     stremio-linux-shell
+    musescore
     audacity
     feh
     foot
@@ -102,7 +104,6 @@
     wl-clipboard
     wl-mirror
     wmctrl
-    wofi
     xapp
     xournalpp
     xwayland-satellite

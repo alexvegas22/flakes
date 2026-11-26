@@ -3,7 +3,7 @@
     arduino-ide
     cargo
     screen
-    penpot-desktop
+    # penpot-desktop
     git
     glib
     hugo

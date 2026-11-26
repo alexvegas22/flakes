@@ -13,6 +13,8 @@
     fstrim.enable = true;
     guix.enable = true;
     thermald.enable = true;
+    upower.enable = true;
+    power-profiles-daemon.enable = true;
     etcd = {
       enable = true;
     };
@@ -35,13 +37,13 @@
 
     displayManager.ly = {
       enable = true;
-      # settings = {
+      settings = {
       #   animation = "Doom";
       #   auth_fails = 3;
       #   battery_id = "BAT0";
-      #   border_fg = "0xAA5577";
-      #   box_title = "V34L";
-      # };
+        border_fg = "0xAA5577";
+        box_title = "V34L";
+      };
     };
     udev.packages = [pkgs.yubikey-personalization];
   };

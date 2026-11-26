@@ -17,16 +17,11 @@
     builtins.readFile ./scripts/vm-start.sh
   );
 
-  wofi-power = pkgs.writeShellScriptBin "wofi-power" (
-    builtins.readFile ./scripts/wofi-power.sh
-  );
 in {
   home.packages = with pkgs; [
     compress
     extract
-    show-keybinds
     vm-start
     record
-    wofi-power
   ];
 }
