@@ -15,9 +15,6 @@
     thermald.enable = true;
     upower.enable = true;
     power-profiles-daemon.enable = true;
-    etcd = {
-      enable = true;
-    };
     avahi = {
       enable = true;
       nssmdns4 = true;
@@ -38,9 +35,9 @@
     displayManager.ly = {
       enable = true;
       settings = {
-      #   animation = "Doom";
-      #   auth_fails = 3;
-      #   battery_id = "BAT0";
+        #   animation = "Doom";
+        #   auth_fails = 3;
+        #   battery_id = "BAT0";
         border_fg = "0xAA5577";
         box_title = "V34L";
       };

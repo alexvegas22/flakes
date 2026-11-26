@@ -15,7 +15,7 @@ with lib; let
     pdf = ["org.gnome.Evince.desktop"];
     terminal = ["foot.desktop"];
     archive = ["org.gnome.FileRoller.desktop"];
-    discord = ["discord.desktop"];
+    discord = ["vesktop.desktop"];
     gossip = ["/home/alex/.local/gossip.desktop"];
   };
 

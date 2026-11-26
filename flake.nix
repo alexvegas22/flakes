@@ -1,6 +1,13 @@
 {
   description = "Veal's nixos config";
 
+  nixConfig = {
+    extra-substituters = ["https://noctalia.cachix.org"];
+    extra-trusted-public-keys = [
+      "noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4="
+    ];
+  };
+
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager = {
@@ -13,10 +20,10 @@
       url = "github:cachix/pre-commit-hooks.nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    noctalia = {
-      url = "github:noctalia-dev/noctalia";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
+    # The cachix branch points at the newest revision already built on
+    # https://noctalia.cachix.org. Do not add inputs.nixpkgs.follows here:
+    # overriding the input changes the derivation and causes a cache miss.
+    noctalia.url = "github:noctalia-dev/noctalia/cachix";
     flake-parts.url = "github:hercules-ci/flake-parts";
   };
 

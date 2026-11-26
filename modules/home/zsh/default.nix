@@ -15,7 +15,7 @@
 
     shellAliases = {
       # nixos
-      ncg = "nix-collect-garbage && nix-collect-garbage -d && sudo nix-collect-garbage && sudo nix-collect-garbage -d && sudo rm /nix/var/nix/gcroots/auto/*";
+      ncg = "sudo nix-collect-garbage --delete-older-than 7d";
       nbst = "sudo nixos-rebuild switch --flake ~/flakes#touch";
       nbsr = "sudo nixos-rebuild switch --flake ~/flakes#rugged";
       update = "nix flake update --flake ~/flakes";

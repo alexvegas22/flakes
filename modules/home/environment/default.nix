@@ -1,9 +1,20 @@
 {
   config,
+  inputs,
   pkgs,
   ...
 }: {
-  programs.noctalia.enable = true;
+  programs.noctalia = {
+    enable = true;
+    # Use the flake input directly instead of lib.cleanSource so the derivation
+    # matches the pre-built package on https://noctalia.cachix.org.
+    package = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default.overrideAttrs (_: {
+      src = inputs.noctalia.outPath;
+    });
+    settings = ./config.toml;
+  };
+
+  xdg.configFile."niri/config.kdl".source = ./config.kdl;
 
   home.pointerCursor = {
     enable = true;
