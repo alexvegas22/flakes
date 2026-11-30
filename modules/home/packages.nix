@@ -19,6 +19,7 @@
     dive
     docker
     docker-compose
+    element-desktop
     evince
     hyprpicker
     fastfetch
