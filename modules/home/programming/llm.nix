@@ -9,7 +9,7 @@
   # the opencode input is bumped to a revision whose nodeModules hash matches.
   opencode = opencodePkgs.opencode.override {
     node_modules = opencodePkgs.node_modules_updater.override {
-      hash = "sha256-1XC9ohZg6TT/e4j3j0SYBThXuaCwGrAO3tWb1n50Nx4=";
+      hash = "sha256-mdDpx06d+ua9sjCe5WP1Y+e2CiO0ucWsORkNVeZ/+3g=";
     };
   };
 in {
